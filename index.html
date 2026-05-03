@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVerse - Filmes e Séries</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #07070f;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      background: rgba(7, 7, 15, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ff2f6d;
+    }
+
+    nav a {
+      color: #ddd;
+      text-decoration: none;
+      margin-left: 25px;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #ff2f6d;
+    }
+
+    .hero {
+      min-height: 78vh;
+      padding: 150px 7% 60px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(7,7,15,1) 0%, rgba(7,7,15,0.85) 45%, rgba(7,7,15,0.2) 100%),
+      url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80') center/cover;
+    }
+
+    .hero-content {
+      max-width: 620px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      background: rgba(255,47,109,0.18);
+      color: #ff6b9a;
+      border: 1px solid rgba(255,47,109,0.35);
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 7vw, 76px);
+      line-height: 1;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      color: #d6d6d6;
+      line-height: 1.7;
+      font-size: 17px;
+      margin-bottom: 28px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      font-weight: bold;
+      transition: 0.25s;
+    }
+
+    .play-btn {
+      padding: 15px 25px;
+      background: #ff2f6d;
+      color: white;
+      box-shadow: 0 10px 35px rgba(255,47,109,0.35);
+    }
+
+    .play-btn:hover {
+      transform: translateY(-3px);
+      background: #ff477f;
+    }
+
+    .info-btn {
+      padding: 15px 25px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .info-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    main {
+      padding: 35px 7% 70px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #111120;
+      color: white;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 12px 18px;
+      background: #151528;
+      color: #ddd;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #ff2f6d;
+      color: white;
+    }
+
+    .section-title {
+      font-size: 26px;
+      margin-bottom: 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: #111120;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.5);
+      border-color: rgba(255,47,109,0.45);
+    }
+
+    .poster {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 13px;
+    }
+
+    .watch-btn {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .watch-btn:hover {
+      background: #ff2f6d;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.72);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .player {
+      width: min(900px, 100%);
+      background: #111120;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.8);
+    }
+
+    .fake-video {
+      height: 430px;
+      background: radial-gradient(circle at center, #252548, #050508 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .fake-video .play-icon {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: #ff2f6d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 45px rgba(255,47,109,0.55);
+    }
+
+    .player-info {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .close-btn {
+      padding: 12px 18px;
+      background: #ff2f6d;
+      color: white;
+    }
+
+    footer {
+      padding: 25px 7%;
+      text-align: center;
+      color: #888;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #090914;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      nav a {
+        margin: 0 8px;
+      }
+
+      .hero {
+        padding-top: 180px;
+      }
+
+      .fake-video {
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">CineVerse</div>
+    <nav>
+      <a href="#">Início</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#">Minha Lista</a>
+      <a href="#">Perfil</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <span class="tag">Novo lançamento exclusivo</span>
+      <h1>Sombras do Amanhã</h1>
+      <p>Em uma cidade futurista dominada por segredos, um jovem descobre que sua memória pode ser a chave para salvar o mundo.</p>
+      <div class="buttons">
+        <button class="play-btn" onclick="openPlayer('Sombras do Amanhã')">▶ Assistir agora</button>
+        <button class="info-btn">+ Adicionar à lista</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="catalogo">
+    <div class="controls">
+      <input class="search-box" id="searchInput" type="text" placeholder="Buscar filme ou série..." onkeyup="filterCards()" />
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('Todos', this)">Todos</button>
+        <button class="filter-btn" onclick="setFilter('Filme', this)">Filmes</button>
+        <button class="filter-btn" onclick="setFilter('Série', this)">Séries</button>
+        <button class="filter-btn" onclick="setFilter('Ação', this)">Ação</button>
+        <button class="filter-btn" onclick="setFilter('Terror', this)">Terror</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Populares no CineVerse</h2>
+    <section class="grid" id="movieGrid"></section>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="player">
+      <div class="fake-video">
+        <div class="play-icon">▶</div>
+        <h2 id="playerTitle">Reproduzindo</h2>
+        <p>Player demonstrativo do aplicativo.</p>
+      </div>
+      <div class="player-info">
+        <p>Qualidade: Full HD • Áudio: Português • Legendas disponíveis</p>
+        <button class="close-btn" onclick="closePlayer()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>CineVerse © 2026 — Aplicativo demonstrativo de filmes e séries.</p>
+  </footer>
+
+  <script>
+    const catalog = [
+      {
+        title: 'Kage: Operação Deserto',
+        type: 'Filme',
+        genre: 'Ação',
+        year: '2026',
+        rating: '9.4',
+        image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        title: 'No Way Out',
+        type: 'Série',
+        genre: 'Terror',
+        year: '2026',
+        rating: '9.1',
+        image: 'https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        title: 'Dash Zero',
+        type: 'Filme',
+        genre: 'Ação',
+        year: '2026',
+        rating: '9.6',
+        image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        title: 'Paradox',
+        type: 'Série',
+        genre: 'Ficção',
+        year: '2026',
+        rating: '9.3',
+        image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        title: 'O Ensaio Final',
+        type: 'Filme',
+        genre: 'Terror',
+        year: '2025',
+        rating: '8.9',
+        image: 'https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        title: 'Blood Pact',
+        type: 'Série',
+        genre: 'Ação',
+        year: '2026',
+        rating: '9.7',
+        image: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    let currentFilter = 'Todos';
+
+    function renderCards(items) {
+      const grid = document.getElementById('movieGrid');
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <span class="badge">${item.type}</span>
+          <img class="poster" src="${item.image}" alt="Poster de ${item.title}">
+          <div class="card-body">
+            <h3>${item.title}</h3>
+            <div class="meta">
+              <span>${item.genre} • ${item.year}</span>
+              <span>⭐ ${item.rating}</span>
+            </div>
+            <button class="watch-btn" onclick="openPlayer('${item.title}')">Assistir</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCards() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+
+      const filtered = catalog.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(search);
+        const matchesFilter = currentFilter === 'Todos' || item.type === currentFilter || item.genre === currentFilter;
+        return matchesSearch && matchesFilter;
+      });
+
+      renderCards(filtered);
+    }
+
+    function setFilter(filter, button) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      filterCards();
+    }
+
+    function openPlayer(title) {
+      document.getElementById('playerTitle').textContent = title;
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function closePlayer() {
+      document.getElementById('modal').classList.remove('active');
+    }
+
+    renderCards(catalog);
+  </script>
+</body>
+</html>
